@@ -1,30 +1,56 @@
-# Todos — Daily & Weekly Tasks
+# Recur
 
-A tracker for recurring tasks. Daily tasks reset at local midnight; weekly tasks reset on Monday at 00:00 in your chosen timezone. Built with React, Vite, TypeScript, Tailwind CSS, SWR, and Supabase (Auth, Postgres, RLS, and pg_cron).
+A lightweight recurring task tracker for daily and weekly routines—with no history or streaks to stress over.
 
-## Setup
+- **Two collapsible sections:** Daily tasks reset at local midnight; weekly tasks reset on Sunday night (Monday `00:00`).
+- **Clean by default:** Checked items stay hidden unless you toggle them open per section.
+- **Timezone-aware:** Defaults to `Europe/Paris`, adjustable anytime in settings.
+- **Stateless resets:** Tasks simply uncheck when a cycle rolls over.
 
-1. Create a project at [supabase.com](https://supabase.com).
-2. In the Supabase **SQL Editor**, run [supabase/schema.sql](supabase/schema.sql), then [supabase/reset_logic.sql](supabase/reset_logic.sql). If `pg_cron` is unavailable, enable it under **Database → Extensions** before rerunning the second script.
-3. Under **Authentication → URL Configuration**, set the Site URL to your deployed URL and add `http://localhost:3000/` and your deployed URL (including its trailing slash) to Redirect URLs. Email/password and magic-link sign-in use the Email provider.
-4. Fill in the blank values in the existing local env file (`.env.local`) with **Project Settings → API** values. Use `VITE_SUPABASE_URL` for the project URL and `VITE_SUPABASE_ANON_KEY` for the publishable/anon key. Never use a `service_role` key in this browser app. The tracked [example environment file](.env.example) shows the variable names.
-5. Install dependencies and start the app with `pnpm install` and `pnpm dev`. It runs at http://localhost:3000. Use `pnpm build` to type-check and build for production. Set the same variables in your deployment environment.
+Built with React, Vite, TypeScript, Tailwind CSS, SWR, and Supabase.
 
-## How resets work
+## Local Setup
 
-Before fetching tasks, the client calls `check_and_reset_tasks()` on load, focus, and the next local midnight. A `pg_cron` job also runs hourly for all users. Reset boundaries use PostgreSQL timezone rules, including DST; weeks start on Monday. RLS protects user data, and signed-in RPC calls only reset that user's tasks.
+1. Create a free project on [Supabase](https://supabase.com) and run [supabase/schema.sql](supabase/schema.sql) followed by [supabase/reset_logic.sql](supabase/reset_logic.sql) in the **SQL Editor**. _(If `pg_cron` isn't active yet, enable it under **Database → Extensions** first.)_
+2. Under **Authentication → URL Configuration**, add `http://localhost:3000/` to your **Redirect URLs**.
+3. Copy your project URL and anon/publishable key from **Project Settings → API** into `.env.local` (see [.env.example](.env.example)):
+   ```env
+   VITE_SUPABASE_URL=your-project-url
+   VITE_SUPABASE_ANON_KEY=your-anon-key
+   ```
+4. Install and start the dev server:
+   ```bash
+   pnpm install
+   pnpm dev
+   ```
+   The app runs on `http://localhost:3000`.
 
-## Deploy to GitHub Pages
+## How Resets Work
 
-The [deployment workflow](.github/workflows/deploy-gh-pages.yml) follows the Traviz `gh-pages` branch approach. It builds on pushes to `main` (or when run manually), sets the Vite base path to the repository name, and publishes `dist` to `gh-pages`.
+Resets happen in two places so they stay reliable even when a free-tier Supabase project wakes from sleep:
 
-1. On GitHub, open **Settings → Secrets and variables → Actions → New repository secret**. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` using the same project URL and public anon/publishable key as in your local env file. These Vite variables are embedded in the public browser bundle; **never** use a service-role key.
-2. Push to `main`, or run **Actions → Deploy to GitHub Pages → Run workflow**. The workflow requires both secrets and creates the `gh-pages` branch on its first successful run. If publishing fails due to permissions, set **Settings → Actions → General → Workflow permissions** to **Read and write permissions**.
-3. Open **Settings → Pages** and select **Deploy from a branch**, **gh-pages**, **/(root)**, then save. The site will be available at **https://ahmed-dghaies.github.io/Todos/** (unless you configure a custom domain).
-4. Under Supabase **Authentication → URL Configuration**, set the Site URL to `https://ahmed-dghaies.github.io/Todos/` and allow that exact URL in **Redirect URLs** (keep `http://localhost:3000/` for local development). Magic links and sign-up confirmation redirect to the app's base path.
+- **On the client:** Calling `check_and_reset_tasks()` on page load, window focus, and when the clock hits local midnight.
+- **In Postgres:** An hourly `pg_cron` job sweeps across all users using PostgreSQL's native timezone and DST boundaries.
 
-The local development base path remains `/`. For a custom domain or differently named repository, update the Vite base path in the workflow and the Supabase redirect URLs accordingly.
+Row Level Security (RLS) isolates every user's tasks and timezone preference.
 
-## Code quality checks
+## Deploying to GitHub Pages
 
-The [quality workflow](.github/workflows/code-quality-checks.yml) runs on pushes, pull requests, or manually. It checks types, ESLint, circular imports, high-or-critical dependency advisories (the pnpm equivalent of `npm audit --audit-level=high`), and Vitest tests. Run the same checks locally with `pnpm typecheck`, `pnpm lint`, `pnpm check-circular-deps`, `pnpm audit`, and `pnpm test:ci`. No Supabase credentials are needed for these checks.
+Pushing to `main` triggers [.github/workflows/deploy-gh-pages.yml](.github/workflows/deploy-gh-pages.yml), which builds the app with the repository base path and publishes `dist` to the `gh-pages` branch.
+
+1. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` under **Settings → Secrets and variables → Actions**.
+2. Make sure **Settings → Actions → General → Workflow permissions** is set to **Read and write permissions**, then push to `main` (or trigger the workflow manually).
+3. Under **Settings → Pages**, set the source to **Deploy from a branch** → `gh-pages` (`/(root)`). The app will go live at `https://ahmed-dghaies.github.io/Recur/`.
+4. Add `https://ahmed-dghaies.github.io/Recur/` as your **Site URL** and **Redirect URL** in Supabase's **Authentication → URL Configuration**.
+
+## Scripts & CI
+
+[.github/workflows/code-quality-checks.yml](.github/workflows/code-quality-checks.yml) runs on pushes and PRs without needing Supabase credentials. You can run the same checks locally:
+
+```bash
+pnpm typecheck           # TypeScript check
+pnpm lint                # ESLint
+pnpm check-circular-deps # Circular import check
+pnpm audit               # Dependency security audit
+pnpm test:ci             # Vitest suite
+```
