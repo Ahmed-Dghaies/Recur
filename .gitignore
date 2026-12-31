@@ -10,6 +10,7 @@
 # production
 /build
 /dist
+/dev-dist
 
 # debug
 npm-debug.log*
