@@ -1,41 +1,41 @@
-import { useState, type FormEvent, type KeyboardEvent } from 'react'
-import { Plus } from 'lucide-react'
-import { MAX_TITLE_LENGTH, type Frequency } from '../lib/supabase'
+import { useState, type FormEvent, type KeyboardEvent } from "react";
+import { Plus } from "lucide-react";
+import { MAX_TITLE_LENGTH, type Frequency } from "../lib/supabase";
 
 interface TaskInputProps {
-  frequency: Frequency
-  onAdd: (title: string, frequency: Frequency) => Promise<void>
+  frequency: Frequency;
+  onAdd: (title: string, frequency: Frequency) => Promise<void>;
 }
 
 export function TaskInput({ frequency, onAdd }: TaskInputProps) {
-  const [value, setValue] = useState('')
-  const [error, setError] = useState<string | null>(null)
+  const [value, setValue] = useState("");
+  const [error, setError] = useState<string | null>(null);
 
   function submit() {
-    const title = value.trim()
-    if (!title) return
-    setValue('')
-    setError(null)
+    const title = value.trim();
+    if (!title) return;
+    setValue("");
+    setError(null);
     onAdd(title, frequency).catch((err: unknown) => {
-      setValue(title)
-      setError(err instanceof Error ? err.message : 'Could not add task.')
-    })
+      setValue(title);
+      setError(err instanceof Error ? err.message : "Could not add task.");
+    });
   }
 
   function handleSubmit(event: FormEvent) {
-    event.preventDefault()
-    submit()
+    event.preventDefault();
+    submit();
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-    if (event.key !== 'Enter') return
+    if (event.key !== "Enter") return;
     if (event.nativeEvent.isComposing || event.keyCode === 229) {
-      event.preventDefault()
-      return
+      event.preventDefault();
+      return;
     }
   }
 
-  const label = `Add a ${frequency} task`
+  const label = `Add a ${frequency} task`;
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-1">
@@ -58,7 +58,7 @@ export function TaskInput({ frequency, onAdd }: TaskInputProps) {
         {value.trim() && (
           <button
             type="submit"
-            className="rounded-md bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground transition hover:opacity-90"
+            className="cursor-pointer rounded-md bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground transition hover:opacity-90"
           >
             Add
           </button>
@@ -70,5 +70,5 @@ export function TaskInput({ frequency, onAdd }: TaskInputProps) {
         </p>
       )}
     </form>
-  )
+  );
 }

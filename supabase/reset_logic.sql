@@ -43,6 +43,7 @@ begin
   )
   update public.tasks t
      set is_completed = false,
+         occurrence_count = 0,
          last_reset_at = now()
     from zones z
    where t.id = z.id
@@ -59,6 +60,7 @@ begin
   )
   update public.tasks t
      set is_completed = false,
+         occurrence_count = 0,
          last_reset_at = now()
     from zones z
    where t.id = z.id

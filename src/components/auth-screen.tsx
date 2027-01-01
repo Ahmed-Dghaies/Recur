@@ -1,7 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Loader2, Mail } from "lucide-react";
 import { requireSupabase } from "../lib/supabase";
-import { cn } from "../lib/cn";
 import { Logo } from "./logo";
 
 type Mode = "signin" | "signup" | "magic";
@@ -119,7 +118,7 @@ export function AuthScreen() {
           <button
             type="submit"
             disabled={pending}
-            className="flex h-11 items-center justify-center gap-2 rounded-lg bg-primary text-sm font-medium text-primary-foreground transition hover:opacity-90 disabled:opacity-60"
+            className="cursor-pointer flex h-11 items-center justify-center gap-2 rounded-lg bg-primary text-sm font-medium text-primary-foreground transition hover:opacity-90 disabled:opacity-60"
           >
             {pending && <Loader2 className="size-4 animate-spin" aria-hidden />}
             {mode === "signin"
@@ -134,7 +133,7 @@ export function AuthScreen() {
           <button
             type="button"
             onClick={() => switchMode(mode === "magic" ? "signin" : "magic")}
-            className="flex h-10 items-center justify-center gap-2 rounded-lg border text-foreground transition hover:bg-surface"
+            className="cursor-pointer flex h-10 items-center justify-center gap-2 rounded-lg border text-foreground transition hover:bg-surface"
           >
             <Mail className="size-4" aria-hidden />
             {mode === "magic" ? "Use a password instead" : "Email me a magic link"}
@@ -144,7 +143,7 @@ export function AuthScreen() {
             <button
               type="button"
               onClick={() => switchMode(mode === "signup" ? "signin" : "signup")}
-              className={cn("font-medium text-foreground underline-offset-4 hover:underline")}
+              className="cursor-pointer font-medium text-foreground underline-offset-4 hover:underline"
             >
               {mode === "signup" ? "Sign in" : "Create an account"}
             </button>

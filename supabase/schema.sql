@@ -45,6 +45,8 @@ create table if not exists public.tasks (
   title         text not null check (char_length(btrim(title)) between 1 and 200),
   frequency     text not null check (frequency in ('daily', 'weekly')),
   is_completed  boolean not null default false,
+  occurrence_count  integer not null default 0 check (occurrence_count >= 0),
+  occurrence_target integer not null default 1 check (occurrence_target >= 1),
   last_reset_at timestamptz not null default now(),
   created_at    timestamptz not null default now()
 );
@@ -117,3 +119,6 @@ create policy "tasks_update_own" on public.tasks
   with check ((select auth.uid()) = user_id);
 create policy "tasks_delete_own" on public.tasks
   for delete to authenticated using ((select auth.uid()) = user_id);
+
+alter table public.tasks add column if not exists occurrence_count integer not null default 0;
+alter table public.tasks add column if not exists occurrence_target integer not null default 1;
